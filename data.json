@@ -1,0 +1,73 @@
+{
+  "services": [
+    {
+      "id": 1,
+      "name": "Birth Certificate",
+      "description": "Apply for birth certificate issuance.",
+      "requirements": "Parent ID proof, hospital records",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "name": "Death Certificate",
+      "description": "Apply for death certificate.",
+      "requirements": "Medical certificate, ID proof",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "name": "Ration Card",
+      "description": "Apply for new ration card.",
+      "requirements": "Aadhaar, income proof",
+      "status": "active"
+    },
+    {
+      "id": 4,
+      "name": "Marriage Certificate",
+      "description": "Apply for marriage registration certificate.",
+      "requirements": "Age proof, witnesses",
+      "status": "active"
+    },
+    {
+      "id": 5,
+      "name": "Land Records Update",
+      "description": "Update village land records.",
+      "requirements": "Ownership documents",
+      "status": "inactive"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "role": "user",
+      "email": "user@test.com",
+      "password": "123",
+      "profile": {
+        "name": "John Citizen",
+        "phone": "9876543210",
+        "village": "Sample Village"
+      }
+    },
+    {
+      "id": 2,
+      "role": "staff",
+      "email": "staff@test.com",
+      "password": "123",
+      "profile": {
+        "name": "Staff Member",
+        "phone": "9876543211"
+      }
+    },
+    {
+      "id": 3,
+      "role": "admin",
+      "email": "admin@test.com",
+      "password": "123",
+      "profile": {
+        "name": "Officer Admin",
+        "phone": "9876543212"
+      }
+    }
+  ],
+  "applications": []
+}

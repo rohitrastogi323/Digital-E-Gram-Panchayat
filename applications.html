@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applications | Digital E Gram Panchayat</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .badge { padding: 0.25rem 0.5rem; border-radius: 20px; font-size: 0.75rem; font-weight: 500; }
+    .badge-pending { background: #f59e0b; color: white; }
+    .badge-approved { background: #10b981; color: white; }
+    .badge-rejected { background: #ef4444; color: white; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container flex">
+      <div class="logo flex">
+        🌟 Digital E Gram Panchayat
+      </div>
+      <nav class="nav">
+        <button id="themeToggle" class="btn btn-sm btn-outline">🌙</button>
+        <button id="sidebarToggle" class="btn btn-sm btn-outline">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <nav id="roleNav"></nav>
+  </aside>
+
+  <main class="container" style="margin-left: 260px; padding: 2rem;">
+    <div class="flex" style="margin-bottom: 2rem;">
+      <h1>Applications Management</h1>
+      <input type="text" id="appSearch" placeholder="Search applications..." class="input" style="margin-left: auto; max-width: 300px;">
+    </div>
+
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Service</th>
+            <th>Date Submitted</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="appsTableBody">
+          <!-- Dynamic applications -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module">
+    import './script.js';
+  </script>
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser) {
+      renderRoleNav();
+      // For staff/admin show all, for user show own
+      const editable = currentUser.role !== 'user';
+      renderApplications('appsTableBody', editable);
+    }
+
+    // Search/filter applications
+    const appSearch = document.getElementById('appSearch');
+    const debouncedAppSearch = debounce((query) => {
+      const apps = JSON.parse(localStorage.getItem('applications') || '[]');
+      const filtered = apps.filter(app => {
+        const service = (JSON.parse(localStorage.getItem('services') || '[]')).find(s => s.id === app.serviceId);
+        const user = (JSON.parse(localStorage.getItem('users') || '[]')).find(u => u.id === app.userId);
+        return service?.name.toLowerCase().includes(query.toLowerCase()) ||
+               user?.profile?.name.toLowerCase().includes(query.toLowerCase());
+      });
+      renderFilteredApps(filtered, 'appsTableBody', currentUser.role !== 'user');
+    }, 300);
+    
+    appSearch.addEventListener('input', (e) => debouncedAppSearch(e.target.value));
+    
+    function renderFilteredApps(apps, containerId, editable = false) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      
+      const services = JSON.parse(localStorage.getItem('services') || '[]');
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      
+      container.innerHTML = apps.map(app => {
+        const service = services.find(s => s.id === app.serviceId);
+        const user = users.find(u => u.id === app.userId);
+        return `
+          <tr>
+            <td>${user ? user.profile?.name || user.email : 'Unknown'}</td>
+            <td>${service ? service.name : 'Unknown'}</td>
+            <td>${formatDate(app.submittedDate)}</td>
+            <td><span class="badge badge-${app.status}">${app.status.toUpperCase()}</span></td>
+            <td>
+              ${editable ? `
+                <select onchange="updateStatus(${app.id}, this.value)" style="padding: 0.25rem; border-radius: 4px;">
+                  <option ${app.status === 'pending' ? 'selected' : ''}>pending</option>
+                  <option ${app.status === 'approved' ? 'selected' : ''}>approved</option>
+                  <option ${app.status === 'rejected' ? 'selected' : ''}>rejected</option>
+                </select>
+              ` : `<span class="badge badge-${app.status}">${app.status.toUpperCase()}</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

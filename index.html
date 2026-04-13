@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital E Gram Panchayat | Home</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Seed data for JS -->
+  <script id="data-seed" type="application/json">
+    <!-- Inline for dev, normally fetch data.json -->
+  </script>
+  
+  <section class="hero">
+    <div class="container">
+      <div class="fade-in-up">
+        <h1>🌟 Digital E Gram Panchayat</h1>
+        <p>Transforming Village Governance | Apply Services Online | Track Applications Instantly</p>
+        <div class="grid grid-cols-2" style="max-width: 800px; margin: 0 auto;">
+          <a href="login.html" class="btn btn-primary" style="justify-content: center;">🚀 Get Started as Citizen</a>
+          <a href="login.html#staff" class="btn btn-secondary" style="justify-content: center;">👨‍💼 Staff/Officer Login</a>
+        </div>
+        <div style="margin-top: 3rem; opacity: 0.8;">
+          <p>Demo Login: user@test.com / 123 | staff@test.com / 123 | admin@test.com / 123</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" style="padding: 5rem 0;">
+    <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem;">Key Features</h2>
+    <div class="grid grid-cols-2">
+      <div class="card fade-in-up">
+        <h3>📱 Online Applications</h3>
+        <p>Apply for certificates, schemes from anywhere.</p>
+      </div>
+      <div class="card fade-in-up">
+        <h3>🔍 Real-time Tracking</h3>
+        <p>Check your application status instantly.</p>
+      </div>
+      <div class="card fade-in-up">
+        <h3>👥 Role-based Access</h3>
+        <p>Citizen, Staff & Officer dashboards.</p>
+      </div>
+      <div class="card fade-in-up">
+        <h3>⚡ Fast & Secure</h3>
+        <p>Modern UI with data privacy.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Simple theme toggle demo
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.setAttribute('data-theme', 'dark');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | Digital E Gram Panchayat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container flex">
+      <div class="logo flex">
+        🌟 Digital E Gram Panchayat
+      </div>
+      <nav class="nav">
+        <button id="themeToggle" class="btn btn-sm btn-outline">🌙</button>
+        <button id="sidebarToggle" class="btn btn-sm btn-outline">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <nav id="roleNav"></nav>
+  </aside>
+
+  <main class="container" style="margin-left: 260px; padding: 2rem;">
+    <h1>My Profile & Applications</h1>
+
+    <div class="grid grid-cols-2" style="gap: 2rem; margin-top: 2rem;">
+      <!-- Profile Card -->
+      <div class="card" style="grid-column: span 1;">
+        <h3>👤 Profile Information</h3>
+        <div id="profileInfo">
+          <!-- Dynamic profile -->
+        </div>
+        <button id="editProfileBtn" class="btn btn-outline" style="margin-top: 1rem;">Edit Profile</button>
+      </div>
+
+      <!-- Applications Summary -->
+      <div class="card" style="grid-column: span 1;">
+        <h3>📊 Applications Overview</h3>
+        <canvas id="appsChart" width="300" height="200" style="width: 100%; height: 200px;"></canvas>
+      </div>
+    </div>
+
+    <!-- Applications Table -->
+    <div class="card" style="margin-top: 2rem;">
+      <h3>My Applications</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="profileAppsTable">
+          <!-- Dynamic -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div id="editProfileModal" class="modal">
+    <div class="modal-content">
+      <h2>Edit Profile</h2>
+      <form id="editProfileForm">
+        <div class="form-group">
+          <label class="label" for="editName">Full Name</label>
+          <input type="text" id="editName" class="input">
+        </div>
+        <div class="form-group">
+          <label class="label" for="editPhone">Phone</label>
+          <input type="tel" id="editPhone" class="input">
+        </div>
+        <div class="form-group">
+          <label class="label" for="editVillage">Village</label>
+          <input type="text" id="editVillage" class="input">
+        </div>
+        <div class="flex" style="justify-content: flex-end; gap: 1rem;">
+          <button type="button" id="closeEditProfile" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import './script.js';
+  </script>
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser) {
+      renderRoleNav();
+      
+      // Load profile
+      document.getElementById('profileInfo').innerHTML = `
+        <p><strong>Name:</strong> ${currentUser.profile?.name || 'N/A'}</p>
+        <p><strong>Email:</strong> ${currentUser.email}</p>
+        <p><strong>Phone:</strong> ${currentUser.profile?.phone || 'N/A'}</p>
+        <p><strong>Village:</strong> ${currentUser.profile?.village || 'N/A'}</p>
+        <p><strong>Role:</strong> <span class="badge badge-${currentUser.role}">${currentUser.role.toUpperCase()}</span></p>
+      `;
+      
+      // Load applications
+      renderApplications('profileAppsTable');
+      
+      // Simple chart
+      drawAppsChart();
+    }
+    
+    document.getElementById('editProfileBtn').addEventListener('click', () => {
+      document.getElementById('editName').value = currentUser.profile?.name || '';
+      document.getElementById('editPhone').value = currentUser.profile?.phone || '';
+      document.getElementById('editVillage').value = currentUser.profile?.village || '';
+      showModal('editProfileModal');
+    });
+    
+    document.getElementById('closeEditProfile').addEventListener('click', () => showModal('editProfileModal', false));
+    
+    document.getElementById('editProfileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentUser.profile = {
+        name: document.getElementById('editName').value,
+        phone: document.getElementById('editPhone').value,
+        village: document.getElementById('editVillage').value
+      };
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      
+      // Update users list too
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const userIndex = users.findIndex(u => u.id === currentUser.id);
+      if (userIndex > -1) {
+        users[userIndex] = currentUser;
+        localStorage.setItem('users', JSON.stringify(users));
+      }
+      
+      showToast('Profile updated!');
+      showModal('editProfileModal', false);
+      location.reload(); // Refresh to show updates
+    });
+    
+    function drawAppsChart() {
+      const ctx = document.getElementById('appsChart').getContext('2d');
+      // Simple status pie (pending/green/approved/blue/rejected/red)
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(80, 100, 60, 0, Math.PI * 2);
+      ctx.fill();
+      // Placeholder
+      ctx.fillStyle = 'var(--gray)';
+      ctx.fillRect(20, 20, 100, 20);
+      ctx.fillText('Application Status Chart', 20, 45);
+    }
+  </script>
+</body>
+</html>

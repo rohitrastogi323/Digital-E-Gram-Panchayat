@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Digital E Gram Panchayat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container flex">
+      <div class="logo flex">
+        🌟 Digital E Gram Panchayat - Admin
+      </div>
+      <nav class="nav">
+        <button id="themeToggle" class="btn btn-sm btn-outline">🌙</button>
+        <button id="sidebarToggle" class="btn btn-sm btn-outline">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <nav id="roleNav"></nav>
+  </aside>
+
+  <main class="container" style="margin-left: 260px; padding: 2rem;">
+    <h1>Services Management</h1>
+
+    <div class="card" style="margin-bottom: 2rem;">
+      <div class="flex" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <h3>Services List</h3>
+        <button id="addServiceBtn" class="btn btn-primary">+ Add New Service</button>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Requirements</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="servicesTableBody">
+          <!-- Dynamic -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Add/Edit Service Modal -->
+  <div id="serviceModal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle">Add New Service</h2>
+      <form id="serviceForm">
+        <div class="form-group">
+          <label class="label" for="serviceName">Service Name</label>
+          <input type="text" id="serviceName" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="serviceDesc">Description</label>
+          <textarea class="textarea" id="serviceDesc" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="label" for="serviceReq">Requirements</label>
+          <textarea class="textarea" id="serviceReq" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="label" for="serviceStatus">Status</label>
+          <select id="serviceStatus" class="select">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <input type="hidden" id="editServiceId">
+        <div class="flex" style="justify-content: flex-end; gap: 1rem;">
+          <button type="button" id="closeServiceModal" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import './script.js';
+  </script>
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser && currentUser.role === 'admin') {
+      renderRoleNav();
+      loadAdminServices();
+    } else {
+      window.location.href = 'login.html';
+    }
+
+    function loadAdminServices() {
+      const services = JSON.parse(localStorage.getItem('services') || '[]');
+      const tbody = document.getElementById('servicesTableBody');
+      tbody.innerHTML = services.map(service => `
+        <tr>
+          <td>${service.name}</td>
+          <td>${service.description}</td>
+          <td>${service.requirements}</td>
+          <td><span class="badge badge-${service.status}">${service.status}</span></td>
+          <td>
+            <button onclick="editService(${service.id})" class="btn btn-sm btn-outline">Edit</button>
+            <button onclick="deleteService(${service.id})" class="btn btn-sm btn-danger">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Modals
+    document.getElementById('addServiceBtn').addEventListener('click', () => openServiceModal());
+    document.getElementById('closeServiceModal').addEventListener('click', () => showModal('serviceModal', false));
+
+    document.getElementById('serviceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editServiceId').value;
+      const serviceData = {
+        name: document.getElementById('serviceName').value,
+        description: document.getElementById('serviceDesc').value,
+        requirements: document.getElementById('serviceReq').value,
+        status: document.getElementById('serviceStatus').value
+      };
+
+      let services = JSON.parse(localStorage.getItem('services') || '[]');
+      if (id) {
+        // Update
+        const index = services.findIndex(s => s.id == id);
+        if (index > -1) services[index] = { ...services[index], ...serviceData };
+      } else {
+        // Create
+        serviceData.id = Date.now();
+        services.push(serviceData);
+      }
+      localStorage.setItem('services', JSON.stringify(services));
+      showToast(id ? 'Service updated!' : 'Service created!');
+      showModal('serviceModal', false);
+      document.getElementById('serviceForm').reset();
+      document.getElementById('editServiceId').value = '';
+      document.getElementById('modalTitle').textContent = 'Add New Service';
+      loadAdminServices();
+    });
+
+    window.editService = (id) => {
+      const services = JSON.parse(localStorage.getItem('services') || '[]');
+      const service = services.find(s => s.id == id);
+      if (service) {
+        document.getElementById('serviceName').value = service.name;
+        document.getElementById('serviceDesc').value = service.description;
+        document.getElementById('serviceReq').value = service.requirements;
+        document.getElementById('serviceStatus').value = service.status;
+        document.getElementById('editServiceId').value = service.id;
+        document.getElementById('modalTitle').textContent = 'Edit Service';
+        showModal('serviceModal');
+      }
+    };
+
+    window.deleteService = (id) => {
+      if (confirm('Delete this service?')) {
+        let services = JSON.parse(localStorage.getItem('services') || '[]');
+        services = services.filter(s => s.id != id);
+        localStorage.setItem('services', JSON.stringify(services));
+        showToast('Service deleted!');
+        loadAdminServices();
+      }
+    };
+
+    function openServiceModal() {
+      document.getElementById('serviceForm').reset();
+      document.getElementById('editServiceId').value = '';
+      document.getElementById('modalTitle').textContent = 'Add New Service';
+      showModal('serviceModal');
+    }
+  </script>
+</body>
+</html>

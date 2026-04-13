@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Digital E Gram Panchayat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem;">
+    <div class="card" style="max-width: 450px; width: 100%;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="color: var(--primary);">Welcome Back</h1>
+        <p>Sign in to your account</p>
+      </div>
+      
+      <form id="authForm">
+        <div class="form-group">
+          <label class="label" for="email">Email</label>
+          <input type="email" id="email" class="input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="label" for="password">Password</label>
+          <input type="password" id="password" class="input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="label" for="role">Role</label>
+          <select id="role" class="select" required>
+            <option value="">Select Role</option>
+            <option value="user">Citizen/User</option>
+            <option value="staff">Staff</option>
+            <option value="admin">Officer/Admin</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Login</button>
+        <button type="button" id="registerBtn" class="btn btn-outline" style="width: 100%;">New User? Register</button>
+      </form>
+      
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem;">
+        <p>Demo: user@test.com / 123 | staff@test.com / 123 | admin@test.com / 123</p>
+      </div>
+      
+      <div style="position: absolute; top: 20px; right: 20px;">
+        <button id="themeToggle" class="btn btn-sm btn-outline">🌙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <h2>Register New Account</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="label" for="regName">Full Name</label>
+          <input type="text" id="regName" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="regEmail">Email</label>
+          <input type="email" id="regEmail" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="regPhone">Phone</label>
+          <input type="tel" id="regPhone" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="regVillage">Village</label>
+          <input type="text" id="regVillage" class="input">
+        </div>
+        <div class="form-group">
+          <label class="label" for="regPassword">Password</label>
+          <input type="password" id="regPassword" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="regRole">Role</label>
+          <select id="regRole" class="select" required>
+            <option value="user">Citizen/User</option>
+          </select>
+        </div>
+        <div class="flex" style="justify-content: flex-end; gap: 1rem;">
+          <button type="button" id="closeRegister" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Register</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { storage, validateEmail, validatePassword, showToast, showModal, initData } from './utils.js';
+    
+    initData();
+    
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+      themeToggle.textContent = isDark ? '☀️' : '🌙';
+    });
+    
+    // Register modal
+    document.getElementById('registerBtn').addEventListener('click', () => showModal('registerModal'));
+    document.getElementById('closeRegister').addEventListener('click', () => showModal('registerModal', false));
+    
+    // Auth form
+    document.getElementById('authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      
+      if (!validateEmail(email) || !validatePassword(password)) {
+        showToast('Invalid email or password', 'error');
+        return;
+      }
+      
+      const users = storage.get('users') || [];
+      const user = users.find(u => u.email === email && u.password === password && u.role === role);
+      
+      if (user) {
+        storage.set('currentUser', user);
+        showToast('Login successful!', 'success');
+        // Redirect based on role
+        setTimeout(() => {
+          if (role === 'admin') window.location.href = 'admin-panel.html';
+          else window.location.href = 'dashboard.html';
+        }, 1000);
+      } else {
+        showToast('Invalid credentials', 'error');
+      }
+    });
+    
+    // Register form (users only)
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = {
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        phone: document.getElementById('regPhone').value,
+        village: document.getElementById('regVillage').value,
+        password: document.getElementById('regPassword').value,
+        role: 'user'
+      };
+      
+      const users = storage.get('users') || [];
+      if (users.find(u => u.email === formData.email)) {
+        showToast('Email already registered', 'error');
+        return;
+      }
+      
+      const newUser = {
+        id: Date.now(),
+        ...formData
+      };
+      users.push(newUser);
+      storage.set('users', users);
+      showToast('Registration successful! Please login.', 'success');
+      showModal('registerModal', false);
+      document.getElementById('authForm').reset();
+      document.getElementById('role').value = 'user';
+    });
+  </script>
+</body>
+</html>

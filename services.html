@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services | Digital E Gram Panchayat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container flex">
+      <div class="logo flex">
+        🌟 Digital E Gram Panchayat
+      </div>
+      <nav class="nav">
+        <button id="themeToggle" class="btn btn-sm btn-outline">🌙</button>
+        <button id="sidebarToggle" class="btn btn-sm btn-outline">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <nav id="roleNav"></nav>
+  </aside>
+
+  <main class="container" style="margin-left: 260px; padding: 2rem;">
+    <div class="flex" style="margin-bottom: 2rem; flex-wrap: wrap;">
+      <h1>Services Directory</h1>
+      <input type="text" id="searchInput" placeholder="🔍 Search services..." class="input" style="margin-left: auto; max-width: 300px;">
+    </div>
+
+    <div class="card-grid" id="servicesContainer">
+      <!-- Services will load here -->
+    </div>
+
+    <!-- Apply Modal -->
+    <div id="applyModal" class="modal">
+      <div class="modal-content">
+        <h2 id="applyTitle">Apply for Service</h2>
+        <form id="applyForm">
+          <div class="form-group">
+            <label class="label" for="applicantName">Full Name</label>
+            <input type="text" id="applicantName" class="input" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="applicantDetails">Additional Details</label>
+            <textarea class="textarea" id="applicantDetails" rows="4" placeholder="Requirements/documents..."></textarea>
+          </div>
+          <input type="hidden" id="serviceId">
+          <div class="flex" style="justify-content: flex-end; gap: 1rem;">
+            <button type="button" id="closeApply" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import './script.js';
+  </script>
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser) renderRoleNav();
+    
+    // Load services
+    loadServices('servicesContainer');
+    
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    const debouncedSearch = debounce((query) => {
+      const services = (JSON.parse(localStorage.getItem('services')) || []);
+      const filtered = services.filter(s => 
+        s.name.toLowerCase().includes(query.toLowerCase()) || 
+        s.description.toLowerCase().includes(query.toLowerCase())
+      );
+      renderFilteredServices(filtered, 'servicesContainer');
+    }, 300);
+    
+    searchInput.addEventListener('input', (e) => debouncedSearch(e.target.value));
+    
+    // Apply modal
+    document.getElementById('closeApply').addEventListener('click', () => showModal('applyModal'));
+    
+    document.getElementById('applyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const serviceId = document.getElementById('serviceId').value;
+      createApplication(parseInt(serviceId));
+      showModal('applyModal', false);
+      document.getElementById('applyForm').reset();
+    });
+    
+    function renderFilteredServices(services, containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      
+      container.innerHTML = services.map(service => `
+        <div class="card fade-in-up">
+          <h3>${service.name}</h3>
+          <p>${service.description}</p>
+          <p><strong>Requirements:</strong> ${service.requirements}</p>
+          <div class="flex" style="gap: 1rem; margin-top: 1rem;">
+            <span class="btn btn-sm ${service.status === 'active' ? 'btn-secondary' : 'btn-outline'}">${service.status.toUpperCase()}</span>
+            ${currentUser.role === 'user' ? `<button onclick="openApplyModal(${service.id}, '${service.name}')" class="btn btn-primary btn-sm">Apply Now</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    window.openApplyModal = (id, name) => {
+      document.getElementById('serviceId').value = id;
+      document.getElementById('applyTitle').textContent = `Apply for ${name}`;
+      showModal('applyModal');
+    };
+  </script>
+</body>
+</html>
